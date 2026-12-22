@@ -95,7 +95,7 @@ The create command essentially runs an infinite loop that takes whatever the use
 
 For testing our operating system features, we ran our functions in main or used shell commands based on what was described in each step of the project. Any function call tests that are not still commented out in main() are provided in the project document posted on Bloackboard, which gives instructions on how to test each function.
 
-### Kernel methods
+### Updated Kernel function
 
 #### executeProgam(char* name)
 The executeProgram function takes in a filename and executes it. It uses 2 arrays that make up a process table. processActive[8] keeps track of the active process. and processStackPointer[8] to keep track of the stack pointer for each active process. When initialized in main(), each index of processActive is set to 0 and processStackPointer to 0xff00. executeProgram() first starts by reading a file using the readFile() function. Then it finds an empty spot(any index with a value of 0) in the processActive array. It then sets the segment and puts the file contents into it. After, it calls initializeProgram(segment) and sets the value of that index in processActive to 1 to mark that process as active. It then sets the corresponding index's value in processStackPointer back to 0xff00.
