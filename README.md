@@ -1,39 +1,28 @@
-# James Arseneau, Michael Mylett, Zach Swett.
-# Project E
+# James Arseneau, Michael Mylett, Zach Swett
+# Project C
 
 For testing our operating system features, we ran our functions in main or used shell commands based on what was described in each step of the project. Any function call tests that are not still commented out in main() are provided in the project document posted on Bloackboard, which gives instructions on how to test each function.
 
+# readFile
 
-# Kernel methods 
-## executeProgam(char* name)
-The executeProgram function takes in a filename and executes it. It uses 2 arrays that make up a process table. processActive[8] keeps track of the active process. and processStackPointer[8] to keep track of the stack pointer for each active process. When initialized in main(), each index of processActive is set to 0 and processStackPointer to 0xff00. executeProgram() first starts by reading a file using the readFile() function. Then it finds an empty spot(any index with a value of 0) in the processActive array. It then sets the segment and puts the file contents into it. After, it calls initializeProgram(segment) and sets the value of that index in processActive to 1 to mark that process as active. It then sets the corresponding index's value in processStackPointer back to 0xff00. 
+The readFile() function is provided with a file name, buffer, and sectorsRead counter. It reads the directory entry for the file name given and scans it for sector entries until it finds an empty space. It then repeatedly adds individual sectors of the file to the main buffer (which, in our case, is as large as the max file size). This allows the file to be printed in main() using the buffer the file has been transferred into.
 
-Note: Since the variables of the process table are global variables stored in the kernel's segment, to access these variables we were provided two assembly functions. Those being setKernelDataSegment() and restoreDataSegment() which surround the variable which is being accessed.
+# executeProgram
 
-Ex. 
-```
-dataseg = setKernelDataSegment();  
-currentProcess=...
-restoreDataSegment(dataseg);
-```
+The executeProgram() function takes in a program name and uses the previous readFile() function to write the contents of the program to a maximum-file-size buffer. It then writes these contents to the system memory, using sectorsRead to track how much data to write (so that it doesn't write the full buffer, which is likely mostly empty, to memory). It then runs the launchProgram() function that was provided to us to run the program from location 0x2000 in memory.
 
+# terminate
 
-## handleTimerInterrupt(int segment, int sp) 
-This function takes in two ints (a segment and a stack pointer(sp) ). First it draws the active process ids to the top right of the screen. If currentProcess != -1. (-1 the deafult value set for currentProcess in main meaning no process is running) it saves the stack pointer of the current process to the processStackPointer array. Then in the while(1) loop, it loops through the processActive array to find an active process to run. If a process is found, it gets the current segment and stack pointer of that process. It then calls the provided assembly function: returnFromTimer with segment and the stack pointer passed in as parameters.
+Terminate originally just told the computer to hang up, but was later rewritten to reload the shell. It does this by simply running executeProgram with the program name set to "shell\0".
 
+# shell
 
-## void terminate()
-Simple function to end an active process. Sets the current process in the processActive array = 0
+We created a fairly primitive shell which would allow us to run certain commands through the operating system in real time rather than having to prepare every function we wanted to run in main(). These commands use custom syscalls to run functions we wrote in kernel.c. All syscalls reference our custom interrupts by number (for example, syscall(1, ...) is the same as calling interrupt(0x21, 1, ...)). The two shell functions we wrote for this project were "type" and "exec".
 
-## killProcess(char *bx)
-takes in a char which is the process to kill and sets that process to 0 in processActive
+# type
 
-## void handleInterrupt21
-Added another interrupt21 call for the killProcess function where Ax= 9 and bx is the process id
+The type command works by reading the 6 characters typed after the word "type " (take note of the space, it is necessary to include a space after all our shell commands). Those characters are written to a fileName buffer, which is then used in a readFile syscall to write the contents of that file into a maximum-file-size buffer, then printing that large buffer with a printString syscall.
 
+# exec
 
-## main()
-calls a provided assembly function makeInterrupt21(). Intializes the processActive and processStackPointer arrays, then loads the shell using interrupt 21. Finally itcalls another provided assemebly function: makeTimerInterrupt()
-
-# Shell
-Added a kill command where the user enters the process id to kill it
+Exec uses the same system of tracking the file name provided in the calling of the shell command, then simply using an executeProgram syscall to run the program.

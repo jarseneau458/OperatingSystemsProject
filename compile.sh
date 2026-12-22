@@ -19,22 +19,11 @@ as86 -o userlib.o userlib.asm
 ld86 -d -o tstpr1 tstpr1.o userlib.o
 ld86 -d -o tstpr2 tstpr2.o userlib.o 
 
-bcc -ansi -c -o number.o number.c
-bcc -ansi -c -o letter.o letter.c
-
-as86 -o userlib.o userlib.asm
-ld86 -d -o number number.o userlib.o
-ld86 -d -o letter letter.o userlib.o
-
-
 ./loadFile kernel
 ./loadFile shell
 ./loadFile message.txt
 ./loadFile tstpr1
 ./loadFile tstpr2
-./loadFile number
-./loadFile letter
-
 java -jar ~/Downloads/simulator.jar
 
 
