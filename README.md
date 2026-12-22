@@ -1,39 +1,26 @@
-# James Arseneau, Michael Mylett, Zach Swett.
-# Project E
+# James Arsenau, Michael Mylett
+# Project B
 
-For testing our operating system features, we ran our functions in main or used shell commands based on what was described in each step of the project. Any function call tests that are not still commented out in main() are provided in the project document posted on Bloackboard, which gives instructions on how to test each function.
+For testing our functions, we ran them in main using generic string buffers as described in the project directions. These were all commented out before completing the last step, but are all visible directly under main(). For the Step 5 test, we used another generic buffer "line" of 80 characters, called the
+makeInterrupt() function provided to us in Assembly code, and were successfully able to call on each of our previously defined functions in the interrupt format of "interrupt(0x21, AX, BX, CX, DX). The inner workings of each step of the project are explained below.
 
+# void printString(char* chars)
 
-# Kernel methods 
-## executeProgam(char* name)
-The executeProgram function takes in a filename and executes it. It uses 2 arrays that make up a process table. processActive[8] keeps track of the active process. and processStackPointer[8] to keep track of the stack pointer for each active process. When initialized in main(), each index of processActive is set to 0 and processStackPointer to 0xff00. executeProgram() first starts by reading a file using the readFile() function. Then it finds an empty spot(any index with a value of 0) in the processActive array. It then sets the segment and puts the file contents into it. After, it calls initializeProgram(segment) and sets the value of that index in processActive to 1 to mark that process as active. It then sets the corresponding index's value in processStackPointer back to 0xff00. 
+printString() takes in a character array (essentially a "string"), then iterates through each individual character in the array and prints it onto the screen. The loop ends when the while loop reaches the null terminator of the array, or 0x0 in hex.
 
-Note: Since the variables of the process table are global variables stored in the kernel's segment, to access these variables we were provided two assembly functions. Those being setKernelDataSegment() and restoreDataSegment() which surround the variable which is being accessed.
+# void readString(char* array)
 
-Ex. 
-```
-dataseg = setKernelDataSegment();  
-currentProcess=...
-restoreDataSegment(dataseg);
-```
+readString() takes in a character array similarly to our first function. The function repeatedly calls "c= interrupt(0x16,0,0,0,0);" inside a while loop, recording the current keyboard input in the variable c. If "enter" is pressed, the function adds the ASCII for "enter" as well as the line feed sequentially
+in the array, then ends it with the null terminator "0x0" and breaks from the infinite while loop, ending the function. The entire array is then printed. If "backspace" is pressed, the cursor is moved to the left and the last character is replaced by an empty space. If any other key is pressed, the function
+adds that character to the end of the array.
 
+# void readSector(char* buffer, int sector)
 
-## handleTimerInterrupt(int segment, int sp) 
-This function takes in two ints (a segment and a stack pointer(sp) ). First it draws the active process ids to the top right of the screen. If currentProcess != -1. (-1 the deafult value set for currentProcess in main meaning no process is running) it saves the stack pointer of the current process to the processStackPointer array. Then in the while(1) loop, it loops through the processActive array to find an active process to run. If a process is found, it gets the current segment and stack pointer of that process. It then calls the provided assembly function: returnFromTimer with segment and the stack pointer passed in as parameters.
+readSector() takes in a character array and an integer. It then calls "interrupt(0x13,2*256+1,buffer, 0*256+relative_sec, 0*256+0x80)", with relative_sec being the provided integer + 1. This interrupt writes the data that it reads from the sector in the function's input and writes it into the buffer which was
+also provided.
 
+# void handleInterrupt21(int ax, int bx, int cx, int dx)
 
-## void terminate()
-Simple function to end an active process. Sets the current process in the processActive array = 0
-
-## killProcess(char *bx)
-takes in a char which is the process to kill and sets that process to 0 in processActive
-
-## void handleInterrupt21
-Added another interrupt21 call for the killProcess function where Ax= 9 and bx is the process id
-
-
-## main()
-calls a provided assembly function makeInterrupt21(). Intializes the processActive and processStackPointer arrays, then loads the shell using interrupt 21. Finally itcalls another provided assemebly function: makeTimerInterrupt()
-
-# Shell
-Added a kill command where the user enters the process id to kill it
+handleInterrupt21() is as simple if and else statement that takes in an AX, BX, CX, and DX value (all of which are integers). AX refers to the previously defined function you want to call, with 0 being printString, 1 being readString, and 2 being readSector. Any AX input above 2 results in an error message being
+printed, using our printString function. Every function in the if else chain references BX as "(char*) bx", which essentially tells the function that BX is a memory address intended for reading/writing. CX is only used in the case of AX being 2, where it is used as the integer representing sector in the calling
+of readSector. DX is not used at all, and is always a 0 in our test calls above in main().
