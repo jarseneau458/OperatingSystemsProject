@@ -1,5 +1,6 @@
 # James Arsenau, Michael Mylett
 # Project B
+[Project B](https://github.com/MichaelMylett/ArseneauMylettComp350ProjectB)  
 
 For testing our functions, we ran them in main using generic string buffers as described in the project directions. These were all commented out before completing the last step, but are all visible directly under main(). For the Step 5 test, we used another generic buffer "line" of 80 characters, called the
 makeInterrupt() function provided to us in Assembly code, and were successfully able to call on each of our previously defined functions in the interrupt format of "interrupt(0x21, AX, BX, CX, DX). The inner workings of each step of the project are explained below.
