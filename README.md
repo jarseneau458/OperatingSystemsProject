@@ -12,7 +12,7 @@
 We have 5 different shell commands: type(prints out the contents of a file.), exec(executes a file), dir(prints a list of all files in the directory), create(creates a text file), kill(stops an active process).
 
 
-# Project A 
+## Project A 
 Setting up virtual machine and simulator to run operating system (Not on github). 
 
 # Project B
