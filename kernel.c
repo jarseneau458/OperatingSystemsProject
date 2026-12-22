@@ -5,21 +5,13 @@ void readSector(char*, int);
 void handleInterrupt21(int ax, int bx, int cx, int dx);
 int interrupt(int, int, int, int, int);
 void readFile(char*, char*, int*);
-void executeProgram(char*);
-void terminate();
+void terminate(char*);
 void writeSector(char*, int);
 void deleteFile(char*);
-void handleTimerInterrupt(int,int);
-int processActive[8];
-int processStackPointer[8];
-int currentProcess;
-int main(){
-int i;
-void killProcess(char*);
 
+int main(){
 char buffer2[512];
 char buffer3[512];
-
 
 /*Project C Step 2 Test
 makeInterrupt21();
@@ -45,28 +37,14 @@ if (sectorsRead>0) {
 
 makeInterrupt21();
 
-for(i=0;i<8;i++){
-	processActive[i]=0;
-}
+interrupt(0x21,8, "test message","testing",3);
 
-for(i=0;i<8;i++){
-	processStackPointer[i]= 0xff00;
-}
-currentProcess= -1;
 interrupt(0x21,4,"shell",0,0);
-
-
-makeTimerInterrupt();
-
-
-
-
 
 /*Part D Tests
 
 Step 1 Test
-char buffer2[512]
-;
+char buffer2[512];
  buffer2[0] = 'H';
 buffer2[1]= 'I';
 */ 
@@ -294,35 +272,10 @@ void readFile(char* filename, char* buffer, int* sectorsRead) {
 void executeProgram(char* name){
 	char buffer[13312];
 	int sectorsRead;
-	int i;
-	int j = 0;
-	int segment;
-	int dataseg;
-
+	int i=0;
 	readFile(name, buffer, &sectorsRead);
-
-	dataseg = setKernelDataSegment(); //can this wrap whole for loop? (no)
-	for (i=0; i < 8; i++) {
-		if (processActive[i] == 0) {
-			restoreDataSegment(dataseg); //right spot?
-			segment = 0x1000 * (2 + i);
-			while (j < sectorsRead * 512) {
-				putInMemory(segment, j, buffer[j]);
-				j++;
-			}
-			initializeProgram(segment);
-			dataseg = setKernelDataSegment();
-			processActive[i] = 1;
-			processStackPointer[i] = 0xff00;
-			//restoreDataSegment(dataseg);
-			break;
-		}
-	}
-	restoreDataSegment(dataseg);
-
-	/*
 	if(sectorsRead ==0){
-+		interrupt(0x21,0,"Error: no sectors read\r\n",0,0);
+		interrupt(0x21,0,"Error: no sectors read\r\n",0,0);
 	}else{
 		while(i< sectorsRead*512){
 			putInMemory(0x2000,i, buffer[i]);
@@ -330,74 +283,25 @@ void executeProgram(char* name){
 		}
 		launchProgram(0x2000);
 	}
-	*/
 }
 
 
 /*Step 3 */ 
 void terminate() { /* was terminate(char* name) */
-	
-	int dataseg =setKernelDataSegment();
-	processActive[currentProcess]= 0; 
-	restoreDataSegment(dataseg);
-
-while(1);
-	
-}
-
-void handleTimerInterrupt(int segment, int sp){
-	int dataseg;
-	int i;
-	dataseg = setKernelDataSegment();
-	
-	        for(i=0; i<8; i++)
-        {
-                putInMemory(0xb800,60*2+i*4,i+0x30);
-                if(processActive[i]==1)
-                        putInMemory(0xb800,60*2+i*4+1,0x20);
-                else
-                        putInMemory(0xb800,60*2+i*4+1,0);
-        }
-
-
-
-	if(currentProcess!= -1){
-		processStackPointer[currentProcess]=sp;
-	}
-		
-	while(1){
-		currentProcess++;
-		 if(currentProcess == 8){
-                        currentProcess =0;
-                }
-
-		
-		if (processActive[currentProcess] ==1){
-			break; 
-		}
-		
-
-		
-	}
-	segment = (currentProcess+2)* 0x1000;
-	sp=processStackPointer[currentProcess];
-	restoreDataSegment(dataseg);
-		
-	returnFromTimer(segment,sp);
+	char shellname[6];
+	shellname[0] = 's';
+	shellname[1] = 'h';
+	shellname[2] = 'e';
+	shellname[3] = 'l';
+	shellname[4] = 'l';
+	shellname[5] = '\0';
+    
+ executeProgram(shellname);
+ 
 }
 
 
-void killProcess(char* bx){
-	int dataseg;
-	int processToKill;
-	
-	dataseg = setKernelDataSegment();
-
-	processToKill = bx - '0'; //found this online. Converts char to int
-	processActive[processToKill]=0;
-	restoreDataSegment(dataseg);
-}
-
+ 
 /* End of Project C */
 
 /*step4 and 5 */
@@ -415,10 +319,10 @@ else if(ax==2){
     }
 else if(ax==3){
     readFile((char*) bx, (char*) cx, (int*) dx);
-	}
+}
 else if(ax==4){
     executeProgram((char*)bx);
-    	}
+    }
 else if( ax==5){
 	terminate();
 	}
@@ -431,10 +335,6 @@ else if(ax==7){
 else if(ax==8){
 	writeFile((char*)bx,cx,dx);
 	}
-else if(ax==9){
-	killProcess((char*)bx);
-	}
 }
-
 
 
