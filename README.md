@@ -9,7 +9,7 @@
 - The readme files for each part are in their respective branches but I've also added them to this one.
 
 ## Final Result
-We have 5 different shell commands: type(prints out the contents of a file.), exec(executes a file), dir(prints a list of all files in the directory), create(creates a text file), kill(stops an active process).
+We have 6 different shell commands: type(prints out the contents of a file.), exec(executes a file), dir(prints a list of all files in the directory), create(creates a text file), del(deletes a file), and kill(stops an active process).
 
 ---
 
